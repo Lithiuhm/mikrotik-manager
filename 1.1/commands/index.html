@@ -1827,7 +1827,9 @@ see runs and schedules and cancel a run in progress. Schedules an operator saved
 keep running; an admin can edit, pause or delete them.</p>
 <h2 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h2>
 <p>Commands you run more than once can be saved as templates: firewall rules, LTE settings, DNS
-and NTP defaults, anything you would otherwise keep in a notes file.</p>
+and NTP defaults, anything you would otherwise keep in a notes file. Creating, editing and
+deleting templates is for fleet admins, since a template can run after a firmware upgrade. Site
+admins can load and run them.</p>
 <ul>
 <li>The <strong>Templates</strong> page (under Operations) lists them all, with search, and lets you create,
   edit, duplicate and delete them. <strong>Run</strong> opens a template in Bulk Commands.</li>
@@ -1837,7 +1839,8 @@ and NTP defaults, anything you would otherwise keep in a notes file.</p>
 <p>Loading or running a template only fills the command box. It runs like any typed command, with
 the same waves, halt-on-failure and Change Guard. A template can also run on each device after
 a firmware upgrade: pick it under <strong>Then run</strong> when creating a rollout (see
-<a href="../firmware/#the-pipeline">Firmware rollouts</a>).</p>
+<a href="../firmware/#the-pipeline">Firmware rollouts</a>). Like running commands, that needs admin access
+to every device in the rollout.</p>
 <h3 id="a-template-from-a-device">A template from a device<a class="headerlink" href="#a-template-from-a-device" title="Permanent link">&para;</a></h3>
 <p>To copy settings from a device you've already set up, press <strong>From a device…</strong> on the
 Templates page. Choose the device and what to take: DNS servers, the NTP client, IP services
@@ -1887,8 +1890,10 @@ does nothing if there isn't one. The NTP line uses RouterOS v7 syntax; the old v
 tried the v6 form. The old <code>/api/config-templates</code> endpoints now answer <code>410 Gone</code>.</p>
 <h2 id="choosing-devices">Choosing devices<a class="headerlink" href="#choosing-devices" title="Permanent link">&para;</a></h2>
 <p>Pick them individually, or use <strong>All</strong> / <strong>None</strong>. Devices are grouped by site, with a
-checkbox per site that selects all of it, and a search box once the list is long. The same
-picker is used for <a href="../alerting/#maintenance-windows">maintenance windows</a>.</p>
+checkbox per site that selects all of it, and a search box once the list is long. With a search
+typed, <strong>All</strong>, the site checkboxes and the tag chips select only the devices the search shows.
+Devices you selected before searching stay selected, and the picker says how many the search is
+hiding. The same picker is used for <a href="../alerting/#maintenance-windows">maintenance windows</a>.</p>
 <p>Where devices carry tags, each tag in use appears as a chip beside those buttons and selects
 every device carrying it. Tags are assigned on the device page, or to many devices at once
 from the <a href="../devices/#the-device-list">device list</a>.</p>
@@ -1955,7 +1960,7 @@ the only point at which stopping is safe.</p>
 </ul>
 <p>Times are in the manager's time zone (<strong>Settings → General</strong>), except a one-off's date, which
 you enter in your browser's time.</p>
-<p>Each scheduled run is an ordinary run in <strong>Recent runs</strong>, marked with a calendar, with waves,
+<p>Each scheduled run is an ordinary run in <strong>Recent Runs</strong>, marked with a calendar, with waves,
 Change Guard and output as usual. Its options:</p>
 <ul>
 <li><strong>Only inside a maintenance window:</strong> a device that isn't in an active

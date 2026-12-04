@@ -936,6 +936,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Bridges">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#q-in-q-and-mvrp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q-in-Q and MVRP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-ports-spanning-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A port's spanning tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8021x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        802.1X
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2461,6 +2500,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Bridges">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#q-in-q-and-mvrp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q-in-Q and MVRP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-ports-spanning-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A port's spanning tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8021x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        802.1X
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2588,7 +2666,7 @@
 what each tab of a device does, and the parts that write to hardware.</p>
 <h2 id="adding-devices">Adding devices<a class="headerlink" href="#adding-devices" title="Permanent link">&para;</a></h2>
 <p>Use <strong>Wireless Systems</strong> for outdoor PTP/PtMP bridges, antennas and CPE. It has a
-dedicated device filter and an <strong>Antenna aligner</strong> tab for watching both ends of
+dedicated device filter and an <strong>Antenna Aligner</strong> tab for watching both ends of
 a link. Existing devices can be reclassified in Edit Device. See the
 <a href="../antenna-aligner/">antenna aligner guide</a>.</p>
 <p><strong>Devices → Discover</strong> finds MikroTik hardware your managed devices can already see, over
@@ -2616,6 +2694,22 @@ tried at once, which sent the password unencrypted even when API-SSL worked. A p
 given. The plain API sends the login unencrypted on every poll, so a device that ended up on
 8728 is listed on the <a href="../security/#encrypted-management-api-ssl">Security page</a>, where it
 can be switched over. Choosing 8728 for a public address still shows a warning.</p>
+<p><strong>Force add without checking connectivity</strong> saves the device with unknown status without
+connecting. If no API port was specified in the form, address, or credential preset, it
+stores port <code>0</code> until a poll can connect: the poll tries API-SSL first, then the plain API
+when API-SSL is unavailable, and saves the working port. An explicit API-SSL choice uses
+its corresponding standard port instead. A specified port is kept as given. If <strong>The API
+isn't enabled on this device yet</strong> is also ticked, the first poll uses SSH instead; later
+polls retry the API as described below.</p>
+<p>On the first successful connection, a <strong>force-added</strong> device's serial is checked before it is
+collected. Failed polls leave it unknown and pending until it connects; polling statistics retain the
+failure details. Manual sync and API checks are available after that first poll succeeds.
+If it matches one device in the same site, the new record is removed when the
+existing device is online. Otherwise the new connection settings are merged into the existing
+record, preserving its history and combining tags; the new record is removed. A disabled
+existing device stays disabled. Matches in another site, multiple matches, or conflicting
+identity pins disable the new device and record an event for an administrator instead. If
+the device does not report a serial, no duplicate can be identified this way.</p>
 <p>When you enter a port, an <strong>API-SSL (encrypted)</strong> box appears under it. It is ticked for 8729
 and clear for any other port. Tick it when api-ssl runs on another port: a port forwarded
 through NAT to reach several devices behind one address, say, or a network where 8729 is
@@ -2626,11 +2720,12 @@ refused.</p>
 <p>Many fleets start with the RouterOS API services (<code>api</code>, <code>api-ssl</code>) turned off. Tick <strong>The API
 isn't enabled on this device yet</strong> in Add Device, or put <code>yes</code> in the <code>ssh_only</code> column of a
 <a href="#importing-from-csv">CSV import</a> (#174).</p>
-<p>The manager tries the API briefly first, and if it answers, the device is added normally. If
+<p>Unless force add is selected, the manager tries the API briefly first, and if it answers, the device is added normally. If
 it doesn't, the manager logs in over SSH instead. That reads the device's identity, model,
 RouterOS version and serial number (the serial still catches duplicates), and pins its SSH host
 key. The same login is used for SSH now and tried on the API later. A credential preset works
-too: its SSH login is used, or its API login when it has no SSH one.</p>
+too: its SSH login is used, or its API login when it has no SSH one.
+With force add, neither connection is checked until the first poll, which uses SSH.</p>
 <p>The device is listed as <strong>SSH ONLY</strong> in the API column. Until the API is on:</p>
 <ul>
 <li><strong>These work:</strong> bulk commands, command templates, the terminal, backups and config history.
@@ -2815,7 +2910,8 @@ never sent back to the browser.</p>
   Device, CSV import and Try All dialogs list fleet-wide presets and those of the site the
   new device joins (the selected site, or the default site when none is).</li>
 <li><strong>Operator access</strong> off makes a preset usable by admins only: fleet admins for fleet-wide
-  presets, and that site's admins for a site's preset.</li>
+  presets, and that site's admins for a site's preset. A new preset starts with it off, so
+  operators can use one only once an admin turns it on.</li>
 <li>Names are unique within a site, so CSV import matches a preset name against that site's
   presets and the fleet-wide ones.</li>
 <li>With a site or group chosen in the site selector, the list shows its presets and the
@@ -2998,57 +3094,70 @@ history, uptime figures and reports keep every outage. <strong>Snooze</strong> i
 <td>The bridge VLAN table, copying VLANs between switches, and VLAN interfaces (<code>/interface vlan</code>) with their parent and addresses, which you can add, edit and remove</td>
 </tr>
 <tr>
-<td><strong>Radios</strong></td>
-<td>Wireless interfaces, SSIDs, channels, connected clients</td>
-</tr>
-<tr>
-<td><strong>Firewall</strong></td>
-<td>Filter and NAT rules and address lists, for IPv4 and IPv6 (the <strong>IPv4</strong> / <strong>IPv6</strong> switch at the top), with reordering and counters, and <a href="#quick-firewall-rules">Quick rules</a>. IPv6 NAT needs RouterOS 7</td>
+<td><strong>802.1X</strong></td>
+<td>Port authentication on switches and routers, with RADIUS from User Manager or your own server. See <a href="#8021x">802.1X</a></td>
 </tr>
 <tr>
 <td><strong>Routing</strong></td>
 <td>IPv4 routes, IPv6 routes (read-only), routing rules, OSPF, BGP, routing tables and filters</td>
 </tr>
 <tr>
-<td><strong>Queues</strong></td>
-<td>Traffic shaping</td>
-</tr>
-<tr>
-<td><strong>Connections</strong></td>
-<td>The live connection tracking table: the total, and the first 200, 500 or 2,000 connections, filtered by protocol on the router. A busy router isn't asked for its whole table, and refreshing is on request unless you turn on auto-refresh (#300). Every column sorts, ports included (before 0.71.0, RouterOS 7.24's ports were missing)</td>
-</tr>
-<tr>
-<td><strong>Graphs</strong></td>
-<td>History for this device, one range for every chart (1h to 30d), with a hover cursor shared across them. See <a href="#device-graphs">Device graphs</a></td>
-</tr>
-<tr>
-<td><strong>Hardware</strong></td>
-<td>Health sensors, PoE, SFP module detail, and CPU and memory history: 5-minute averages as lines, with a light band up to the highest reading in each 5 minutes, so a short burst to 100% doesn't hide in the average (#402). Memory's band only shows where the peak is more than two points above the average</td>
-</tr>
-<tr>
-<td><strong>LTE</strong></td>
-<td>Signal, carrier, bands and the data cap — see <a href="../cellular/">Cellular</a></td>
+<td><strong>Firewall</strong></td>
+<td>Filter and NAT rules and address lists, for IPv4 and IPv6 (the <strong>IPv4</strong> / <strong>IPv6</strong> switch at the top), with reordering and counters, and <a href="#quick-firewall-rules">Quick rules</a>. IPv6 NAT needs RouterOS 7</td>
 </tr>
 <tr>
 <td><strong>Security</strong></td>
 <td>Baseline hardening checks and the posture score</td>
 </tr>
 <tr>
+<td><strong>Bandwidth</strong></td>
+<td>Queues (traffic shaping) and FastTrack. See <a href="#bandwidth-queues-and-fasttrack">Bandwidth queues and FastTrack</a></td>
+</tr>
+<tr>
+<td><strong>Connections</strong></td>
+<td>The live connection tracking table: the total, and the first 200, 500 or 2,000 connections, filtered by protocol on the router. A busy router isn't asked for its whole table, and refreshing is on request unless you turn on auto-refresh (#300). Every column sorts, ports included (before 0.71.0, RouterOS 7.24's ports were missing)</td>
+</tr>
+<tr>
 <td><strong>Config</strong></td>
 <td>System settings, certificates, SSH keys, clock</td>
+</tr>
+<tr>
+<td><strong>Firmware</strong></td>
+<td>Check for and install RouterOS and RouterBOOT updates for this device, with a link to the fleet <a href="../firmware/">Firmware</a> page</td>
 </tr>
 <tr>
 <td><strong>Config History</strong></td>
 <td>Snapshots of <code>/export</code>, diffs, and rollback (<a href="../backups/#restoring">what rollback can do</a>)</td>
 </tr>
 <tr>
+<td><strong>Hardware</strong></td>
+<td>Health sensors, PoE, SFP module detail, and CPU and memory history: 5-minute averages as lines, with a light band up to the highest reading in each 5 minutes, so a short burst to 100% doesn't hide in the average (#402). Memory's band only shows where the peak is more than two points above the average</td>
+</tr>
+<tr>
+<td><strong>Graphs</strong></td>
+<td>History for this device, one range for every chart (1h to 30d), with a hover cursor shared across them. See <a href="#device-graphs">Device graphs</a></td>
+</tr>
+<tr>
+<td><strong>Radios</strong></td>
+<td>Wireless interfaces, SSIDs, channels, connected clients</td>
+</tr>
+<tr>
+<td><strong>Antenna Aligner</strong></td>
+<td>Live signal while you aim a point-to-point link. See <a href="../antenna-aligner/">Antenna aligner</a></td>
+</tr>
+<tr>
+<td><strong>LTE</strong></td>
+<td>Signal, carrier, bands and the data cap — see <a href="../cellular/">Cellular</a></td>
+</tr>
+<tr>
 <td><strong>Tools</strong></td>
-<td>Ping, traceroute, IP scan, Wake-on-LAN, packet capture, bandwidth test</td>
+<td>Ping, traceroute, IP scan, Torch, Wake-on-LAN, packet capture, bandwidth test</td>
 </tr>
 </tbody>
 </table>
 <p>Tabs appear only where they apply: a switch has no Radios tab, a device without a modem has no
-LTE tab.</p>
+LTE tab, an access point has no 802.1X tab, and Antenna Aligner shows only on Wireless System
+devices managed over the API.</p>
 <h3 id="editing-settings">Editing settings<a class="headerlink" href="#editing-settings" title="Permanent link">&para;</a></h3>
 <p>A save changes only what you changed. The Config tab, radio settings and SSIDs send just the
 fields you edited, so renaming a device no longer resets its clock to the time the form was
@@ -3067,7 +3176,8 @@ manager in is caught before it is applied.</p>
 <h3 id="ip-addresses">IP addresses<a class="headerlink" href="#ip-addresses" title="Permanent link">&para;</a></h3>
 <p>The <strong>Config</strong> tab's <strong>IP Addresses</strong> card lists the device's IPv4 addresses. Add one with the
 form below the list, remove one with the bin, or click the pencil to edit it in place: the
-address and prefix, the interface, the comment, and whether it's enabled (#285). Only the
+address and prefix, the interface, the comment, and whether it's enabled (#285). A bridge's
+addresses can also be edited from its row on the <strong>Bridges</strong> tab (see <a href="#bridges">Bridges</a>). Only the
 fields you change are sent. Dynamic addresses (from a DHCP client, say) can't be edited.</p>
 <p>Every change runs through <a href="../change-guard/">Change Guard</a>. Changing, disabling or moving the
 address the manager connects to is predicted as a lockout and stops for confirmation, and
@@ -3083,6 +3193,8 @@ for it above the FastTrack rule) or turn FastTrack off.</p>
 header. Click a header to fold a section, or use the chips at the top to hide ones you don't need;
 both are remembered in your browser. Sections only appear where the device has the data: a switch
 without connection tracking has no Connections section, a single-core device no per-core chart.</p>
+<p>On the dashboard's <strong>Capacity &amp; Health</strong> card, a device's CPU opens this tab at its CPU graph and
+its memory at the Memory graph; the name opens the device.</p>
 <table>
 <thead>
 <tr>
@@ -3104,7 +3216,7 @@ without connection tracking has no Connections section, a single-core device no 
 <td>Active connections (with the peak, and the share of the table's maximum), connections by protocol and NAT translations (src-nat, dst-nat), and new connections per second where the router counts them (below). Only where connection tracking is running</td>
 </tr>
 <tr>
-<td><strong>Firewall drops</strong></td>
+<td><strong>Firewall Drops</strong></td>
 <td>Packets per second dropped by drop and reject rules, per chain (input, forward, and raw), and the rules that dropped the most in the range</td>
 </tr>
 <tr>
@@ -3262,13 +3374,26 @@ subnet only.</p>
 (<code>3:4</code>); left empty it allows every ICMP type. Or it can be any other IP protocol by number under
 <strong>Protocol #</strong>: <code>89</code> for OSPF, <code>47</code> for GRE, <code>112</code> for VRRP. RouterOS shows a protocol it has a name
 for by that name, so the rule appears on the device as <code>protocol=ospf</code>. Neither takes ports, and
-both can take addresses.</p>
+both can take addresses. <strong>Protocol #</strong> 1, 6 or 17 is saved as ICMP, TCP or UDP; on its own it
+allows all of that protocol.</p>
 <p>A source or destination can also be a <strong>hostname</strong>, such as <code>smtp.office365.com</code>. The router looks
 it up with its own DNS (<strong>IP &gt; DNS</strong>) and keeps an address list of every address it resolves to,
 updated as the name's records change, so a service behind several changing addresses stays
 matched. The manager keeps one list per name, called <code>mtm-zone-&lt;name&gt;</code>, holding a single entry
 commented <code>mtm zone host</code>, and removes it once no rule uses the name. If the router can't
 resolve a name, rules using it match nothing.</p>
+<p>Tick <strong>Log</strong> on a custom rule to log the connections it accepts (from
+<a href="https://github.com/ronchan44">@ronchan44</a>'s #369). The manager puts an <code>action=log</code> rule with
+the same protocol, ports and addresses just before the accept, with the log prefix
+<code>zone accept</code>, so <a href="../firewall-events/">Firewall Logs</a> shows them as accepted. Established
+traffic is accepted before the pair's rules, so each new connection is logged once, not every
+packet. Logging stops at 20 a second (bursts of 40) to spare the router; past that the
+connections are still accepted, just not logged.</p>
+<p>A pair set to <strong>Allow everything</strong> can log some of what it lets through: <strong>+ Log some of it</strong>
+adds a row of ports, protocol and addresses whose connections are logged the same way, while
+everything is still allowed (LAN to WAN logging mail to <code>smtp.office365.com</code>, say). The matrix
+cell reads <strong>Allow all, 1 logged</strong>. Switching a pair from <strong>Only these</strong> to <strong>Allow
+everything</strong> keeps only its rules that log.</p>
 <p>Traffic between interfaces of the same zone is allowed unless you turn it off for that zone.</p>
 <h3 id="turning-zones-on">Turning zones on<a class="headerlink" href="#turning-zones-on" title="Permanent link">&para;</a></h3>
 <p>Zones replace the whole IPv4 filter table, so they can be turned on only when the table is empty or
@@ -3279,13 +3404,50 @@ defaults: LAN reaches everything, WAN only gets ping to the router.</p>
 interfaces in zones: a bridge, a VLAN interface, the WAN port. The firewall sees routed traffic on
 the bridge, not on its ports, so a zone made of bridge ports gets a warning. So does an interface
 with an address that's in no zone, since nothing reaches the router or another zone through it.</p>
+<p><strong>Start from a preset</strong> (#330) lays out the zones and matrix for a common network, and replaces
+whatever the form held:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Zones</th>
+<th>What it allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home or small office</td>
+<td>LAN, WAN</td>
+<td>LAN reaches everything; WAN gets ping to the router</td>
+</tr>
+<tr>
+<td>Office with a guest network</td>
+<td>LAN, GUEST, WAN</td>
+<td>Guests get the internet and the router's DNS and DHCP, not the LAN or each other</td>
+</tr>
+<tr>
+<td>Management network</td>
+<td>MGMT, LAN, GUEST, WAN</td>
+<td>Only MGMT manages the router and reaches every zone; LAN and guests get the internet and DNS, DHCP (and NTP for LAN) from the router</td>
+</tr>
+<tr>
+<td>Servers in a DMZ</td>
+<td>LAN, DMZ, WAN</td>
+<td>WAN reaches the DMZ on web ports only (add a port forward per server); the DMZ can't reach the LAN</td>
+</tr>
+</tbody>
+</table>
+<p>A zone named like an interface list already on the device keeps that list's interfaces; the
+others start empty, for you to fill. Then check the cells, and nothing is sent until you turn
+zones on or apply.</p>
 <p>As you change the matrix, the form shows what applying will do: the lists and members it changes,
 and how many rules it adds, removes and keeps. <strong>Show the rules</strong> lists them all.</p>
 <h3 id="the-rules">The rules<a class="headerlink" href="#the-rules" title="Permanent link">&para;</a></h3>
 <p>Every rule is commented <code>mtm zone: …</code>. In order:</p>
 <ul>
 <li><strong>Input</strong> (traffic to the router): accept established, related and untracked; drop invalid;
-  accept to the loopback (for CAPsMAN); accept the manager's own address, when MTM can see it on
+  accept what the router sends itself (in on <code>lo</code> on RouterOS 7, so a CAPsMAN's own CAP isn't
+  dropped; to <code>127.0.0.1</code> on RouterOS 6); accept the manager's own address, when MTM can see it on
   the device; a jump per zone that can reach the router, to <code>&lt;zone&gt;-to-router</code>; then drop the rest.</li>
 <li><strong>Forward</strong> (traffic between zones): FastTrack established and related (optional, with hardware
   offload on RouterOS 7); accept established, related and untracked; drop invalid; an accept per
@@ -3330,6 +3492,11 @@ IPv6 are unchanged.</p>
 <p>If the table is changed outside MTM (in WinBox, say), the Zones card says what differs, and
 <a href="../change-guard/#config-health">Config Health</a> reports <strong>Firewall differs from its zones</strong>.
 <strong>Apply</strong> puts the rules back.</p>
+<p>A hotspot (such as <a href="../wireless/#guest-wifi">Guest WiFi</a>) adds a disabled rule commented
+<code>place hotspot rules here</code>, and RouterOS puts the hotspot's own rules just above it. Zones leave
+that rule in place and don't count it as a change. If it sits below the zones' rules, the card
+says so and <strong>Apply</strong> moves it to the top, so the hotspot's rules come before the zones' drops.
+RouterOS places the hotspot's rules again when the hotspot server restarts.</p>
 <p><strong>Turn zones off</strong> stops managing the table. Nothing on the device changes: the rules stay as
 ordinary rules you can edit. Turning zones on again starts from the same matrix.</p>
 <h2 id="ports-and-the-faceplate">Ports and the faceplate<a class="headerlink" href="#ports-and-the-faceplate" title="Permanent link">&para;</a></h2>
@@ -3438,7 +3605,7 @@ applied.</p>
 lite, can't hardware-switch a bridge with VLAN filtering on: turning it on moves that bridge's
 switching to the CPU. On these chips VLANs belong in the switch chip's own table (<strong>Switch,
 VLAN</strong> in WinBox), with each port's VLAN mode, VLAN header and default VLAN.</p>
-<p>On such a device the <strong>VLANs</strong> tab shows a <strong>Switch chip VLANs</strong> card with that table and the
+<p>On such a device the <strong>VLANs</strong> tab shows a <strong>Switch Chip VLANs</strong> card with that table and the
 port settings (#278), and no longer suggests turning on bridge VLAN filtering or offers to add
 bridge VLANs. You can edit it there:</p>
 <ul>
@@ -3462,7 +3629,7 @@ use bridge VLAN filtering as described above and don't show the card.</p>
 <h3 id="vlan-interfaces">VLAN interfaces<a class="headerlink" href="#vlan-interfaces" title="Permanent link">&para;</a></h3>
 <p>Routers often carry VLANs as VLAN interfaces (<code>/interface vlan</code>, <strong>Interfaces, VLAN</strong> in WinBox)
 on a port, with no bridge VLAN table at all: the router-on-a-stick layout on a CCR, CHR or RB.
-When a device has any, the <strong>VLANs</strong> tab lists them in a <strong>VLAN interfaces</strong> card (#309): VLAN
+When a device has any, the <strong>VLANs</strong> tab lists them in a <strong>VLAN Interfaces</strong> card (#309): VLAN
 ID, name, parent, addresses (IPv4, and IPv6 other than link-local), MTU, state and comment.</p>
 <p>The label next to the parent says what it is:</p>
 <ul>
@@ -3473,6 +3640,13 @@ ID, name, parent, addresses (IPv4, and IPv6 other than link-local), MTU, state a
   tag, nothing is enforced on the bridge's ports</li>
 <li><strong>bond</strong>, or <strong>Q-in-Q</strong> for a VLAN stacked on another VLAN interface</li>
 </ul>
+<p>A VLAN interface tagged with the 802.1ad service tag (0x88a8) rather than 802.1Q is marked
+<strong>service tag</strong>. Tick <strong>Service tag (802.1ad)</strong> in the form for one on a Q-in-Q bridge (see
+<a href="#q-in-q-and-mvrp">Q-in-Q and MVRP</a>) (#449).</p>
+<p>A VLAN interface with <strong>MVRP</strong> on is marked <strong>MVRP</strong>: it declares its VLAN to MVRP neighbours on
+its parent, so switches running MVRP add the VLAN to their links toward this device. Tick
+<strong>MVRP</strong> in the form to turn it on. It needs RouterOS 7.15 or later, and the form only offers it
+on a device that has it.</p>
 <p>The card is read live from the device each time the tab opens and every minute while it's open.</p>
 <p>With write access you can add, edit and remove VLAN interfaces there. <strong>Add VLAN interface</strong>
 takes a VLAN ID, the parent it's tagged on, a name (<code>vlan</code> and the ID if left blank), an MTU, a
@@ -3514,13 +3688,109 @@ has a small chip icon; hover a port for its PVID and spanning tree role.</p>
   port whose hardware can't go that high, such as a CRS510's 2028-byte management port, has to
   leave the bridge instead.
 - <strong>turn on / turn off</strong> next to VLAN filtering works as it does from the faceplate.
+- <strong>Edit</strong> (or <strong>Add one</strong>) next to the addresses opens the bridge's addresses under it: add
+  one, change one in place, or remove one, the same as <strong>Config</strong>, <strong>IP Addresses</strong> (see
+  <a href="#ip-addresses">IP addresses</a>) but only for this bridge (from
+  <a href="https://github.com/ronchan44">@ronchan44</a>'s #466). A DHCP server on the bridge isn't changed
+  with it: after moving a bridge to a new subnet, update its DHCP network, gateway and pool on
+  <strong>Network Services</strong>, <strong>DHCP</strong>.
+- <strong>+ Add EoIP, wireless, VLAN…</strong> under a bridge's ports adds an interface that isn't on the
+  <strong>Ports</strong> tab's faceplate: EoIP, VXLAN, VPLS, veth, VLAN, wifi or wlan interfaces (from
+  <a href="https://github.com/ronchan44">@ronchan44</a>'s #466). One already in another bridge moves
+  from it. A wifi interface CAPsMAN added to a bridge by itself is listed but can't be chosen.
+  An interface with an address of its own asks first, because the address stops working once
+  it's a bridge port, and then runs with auto-revert. Routed interfaces (WireGuard, GRE, IPIP,
+  PPP and the like) carry IP rather than Ethernet frames, so RouterOS can't bridge them and
+  the manager says so.
+- Click a port, then <strong>Remove from bridge</strong> to take it out. This works for any static port,
+  Ethernet and SFP included.
 - The bin deletes a bridge with no ports, addresses or VLAN entries.</p>
 <p>Everything runs through <a href="../change-guard/">Change Guard</a>. Renaming the bridge the manager
 connects through, or changing its spanning tree or MTU, can't be simulated, so it runs with
 auto-revert required; turning that bridge off is predicted as a lockout and asks first.</p>
+<h3 id="q-in-q-and-mvrp">Q-in-Q and MVRP<a class="headerlink" href="#q-in-q-and-mvrp" title="Permanent link">&para;</a></h3>
+<p>The bridge's <strong>Edit</strong> form and its ports cover 802.1ad Q-in-Q, tag stacking and MVRP (#449).</p>
+<ul>
+<li><strong>VLAN tag (EtherType)</strong> is the tag the bridge reads as the VLAN: 0x8100 (802.1Q, the
+  default), 0x88a8 (the 802.1ad service tag) or 0x9100. It takes effect with VLAN filtering on.
+  With 0x88a8, a customer's 802.1Q tags pass through inside the service VLAN, and a VLAN
+  interface on the bridge needs <strong>Service tag</strong> ticked. A bridge reading anything other than
+  0x8100 shows a <strong>Q-in-Q</strong> label. Some switch chips only do 0x8100 in hardware (MikroTik lists
+  the 88E6393X, 88E6191X and 88E6190 as having no Q-in-Q), and switch the rest on the CPU.</li>
+<li><strong>MVRP</strong> registers VLANs with neighbouring switches. A VLAN a neighbour registers makes that
+  port a tagged member of it, dynamically. The setting only shows when the device's RouterOS
+  has MVRP.</li>
+<li>Both are VLAN filtering settings: RouterOS only shows them with VLAN filtering on, so on a
+  bridge with filtering off the form asks you to turn it on first.</li>
+<li>Click a port to set its <strong>tag stacking</strong>: every frame in is treated as untagged and gets the
+  port's PVID as an outer tag, over any tag it had. On a bridge with MVRP, the same panel sets the
+  port's <strong>applicant</strong> (normal, or non-participant: sends nothing) and <strong>registrar</strong> (normal, or
+  fixed: ignores registrations and stays in its configured VLANs). A port with tag stacking is
+  marked <strong>TS</strong>.</li>
+<li>On a bridge running MVRP, a table lists each port's <strong>registered</strong> and <strong>declared</strong> VLANs, read
+  from the device when the tab opens.</li>
+<li><strong>MVRP forbidden ports</strong> are set per VLAN, on the <strong>VLANs</strong> tab: adding or editing a VLAN on a
+  bridge running MVRP shows the field. A forbidden port never registers that VLAN from a
+  neighbour and never declares it, so MVRP can't extend the VLAN over that link. It needs
+  RouterOS 7.15 or later. The VLANs table shows the forbidden ports in their own column when any
+  VLAN has some.</li>
+<li>A <strong>VLAN interface</strong> can declare its VLAN over MVRP too: tick <strong>MVRP</strong> on it in the VLAN
+  Interfaces card (see <a href="#vlan-interfaces">VLAN interfaces</a>).</li>
+</ul>
+<p>On the bridge or port the manager connects through, these run with auto-revert required.</p>
+<p>Editing a VLAN on the <strong>VLANs</strong> tab keeps the parts of the entry the form doesn't show: its
+comment (shown as the VLAN's name), whether it's disabled, and its forbidden ports. Before
+1.1.0-beta.62, an edit dropped them.</p>
+<h3 id="a-ports-spanning-tree">A port's spanning tree<a class="headerlink" href="#a-ports-spanning-tree" title="Permanent link">&para;</a></h3>
+<p>Click a port on a bridge running spanning tree to set how it takes part. The panel shows the
+port's role now (root, designated, alternate) and whether it's running as an edge port.</p>
+<ul>
+<li><strong>Port priority</strong> (0 to 240 in steps of 16, default 0x80) and <strong>path cost</strong> decide which of
+  two links to the same switch becomes the root port: the lower path cost, then the lower
+  priority. RouterOS works out the path cost itself unless you set one, and doesn't show it
+  then; empty the field to go back to that.</li>
+<li><strong>Edge</strong>: an edge port goes straight to forwarding, for end devices. <strong>Auto</strong> treats a port as
+  an edge until a BPDU arrives. <strong>Yes</strong> and <strong>No</strong> force it; the <strong>discover</strong> choices start
+  that way and change on what the port hears.</li>
+<li><strong>Point-to-point</strong>: whether the port is a direct link to one other switch, which lets RSTP
+  change its state quickly. <strong>Auto</strong> goes by duplex.</li>
+<li><strong>BPDU guard</strong> shuts the port the moment a BPDU arrives: for ports to end devices only. The
+  panel warns before you turn it on for a port that is the root, alternate or backup port,
+  since a switch is sending it BPDUs.</li>
+<li><strong>Restricted role</strong>: the port can never become the root port, so equipment beyond it can't
+  take over as root. For ports facing equipment you don't control.</li>
+<li><strong>Restricted TCN</strong>: topology changes heard on the port aren't passed on, so they don't flush
+  the MAC tables of the rest of the network.</li>
+</ul>
+<p>These run under <a href="../change-guard/">Change Guard</a>, with auto-revert on the port the manager
+connects through: BPDU guard, an edge setting or a restricted role on the wrong port can take a
+link down. Each bridge's own priority is set from its <strong>Edit</strong> form, or for a whole site from
+the <strong>Spanning Tree</strong> card on the <a href="../topology/#the-spanning-tree-card">Topology</a> page.</p>
+<h2 id="8021x">802.1X<a class="headerlink" href="#8021x" title="Permanent link">&para;</a></h2>
+<p>Switches and routers have an <strong>802.1X</strong> tab (#360) for port authentication: a port with 802.1X
+passes nothing until a device on it authenticates against a RADIUS server, such as
+<a href="../user-manager/#8021x-with-user-manager">User Manager</a>.</p>
+<ul>
+<li><strong>Ports that authenticate:</strong> turn 802.1X on for a port, with 802.1X, MAC authentication or
+  both (MAC is tried after three unanswered 802.1X attempts). A port can put devices in a
+  <strong>guest VLAN</strong> when they don't do 802.1X (only with 802.1X alone, as RouterOS requires), a
+  <strong>reject VLAN</strong> when RADIUS says no, and a <strong>server down VLAN</strong> when RADIUS doesn't answer.
+  These, and VLANs RADIUS assigns, need VLAN filtering on the bridge. Each port shows its
+  state: authorized, un-authorized, rejected or down.</li>
+<li><strong>Authenticated now:</strong> each device that's in, with its MAC, user, how it got in (802.1X, MAC,
+  or one of the fallback VLANs) and its VLAN.</li>
+<li><strong>RADIUS servers:</strong> the servers this device asks for 802.1X. Shared secrets are never shown;
+  leave the field empty when editing to keep the one there.</li>
+<li><strong>This device authenticating upstream:</strong> a supplicant on an uplink into a switch that requires
+  802.1X, with its EAP methods, identity and password or client certificate.</li>
+</ul>
+<p>Turning 802.1X on blocks a port until something authenticates, and a refused supplicant loses
+its uplink. Both run under Change Guard: on the port the device is managed through, it asks
+first and arms auto-revert. <strong>Review changes</strong> shows the RouterOS commands before they're sent.
+RouterOS has no 802.1X on SMIPS devices (hAP lite, hAP mini); the tab says so there.</p>
 <h2 id="routing-between-vlans-in-hardware">Routing between VLANs in hardware<a class="headerlink" href="#routing-between-vlans-in-hardware" title="Permanent link">&para;</a></h2>
 <p>On a device whose switch chip supports it (Marvell 98DX: CRS3xx, CRS5xx, CCR2116, CCR2216),
-the <strong>VLANs</strong> tab has an <strong>L3 hardware offloading</strong> card (#254). It shows:</p>
+the <strong>VLANs</strong> tab has an <strong>L3 Hardware Offloading</strong> card (#254). It shows:</p>
 <ul>
 <li>whether offloading is on, and the switch chip;</li>
 <li>which VLAN interfaces have addresses, so which VLANs the device routes between;</li>

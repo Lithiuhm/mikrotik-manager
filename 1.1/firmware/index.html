@@ -1954,13 +1954,13 @@
 <p>Upgrade RouterOS across a fleet in waves, with a verified pipeline per device and
 a stopping point before a bad build reaches everything.</p>
 <h2 id="the-firmware-page">The Firmware page<a class="headerlink" href="#the-firmware-page" title="Permanent link">&para;</a></h2>
-<p><strong>Fleet versions</strong> lists each device's RouterOS, the latest on its channel, and RouterBOOT.
+<p><strong>Fleet Versions</strong> lists each device's RouterOS, the latest on its channel, and RouterBOOT.
 Devices with nothing to install are hidden by default; <strong>Show up-to-date (N)</strong> brings them
 back, and the choice is remembered.</p>
 <p>The page shows the running or latest rollout and the five before it. <strong>All upgrade history</strong>
 opens every rollout, newest first, 25 to a page; click one to see its devices and steps.</p>
 <p>A single device's RouterOS and RouterBOOT check and install are on that device's <strong>Firmware</strong> tab, which
-links to this page for upgrading several devices at once. The dashboard's "Updates available" banner opens this page.</p>
+links to this page for upgrading several devices at once. The dashboard's "Updates Available" banner opens this page.</p>
 <h2 id="timeouts">Timeouts<a class="headerlink" href="#timeouts" title="Permanent link">&para;</a></h2>
 <p>Two settings, both in minutes, changed without a restart:</p>
 <table>
@@ -2003,15 +2003,19 @@ delay rather than a risk.</p>
 <li><strong>Prove the reboot happened</strong> — uptime must have gone <em>backwards</em></li>
 <li><strong>Verify the version</strong> — the device must report exactly the version that was installed</li>
 <li><strong>RouterBOOT</strong> (optional) — a second flash and a second reboot. It waits for the device
-   to settle after the first reboot and retries its first connection, then proves the second
-   reboot the same way as step 5 before reading the bootloader version</li>
+   to settle after the first reboot and retries its first connection. A changed bootloader
+   version proves the reboot happened; otherwise it compares uptime with the earlier reading
+   and elapsed time. If the device is still running after two minutes, it asks it to reboot
+   once more. It verifies the bootloader against the target version</li>
 <li><strong>Post-upgrade commands</strong> (optional, #163). <strong>Then run</strong> on the rollout picks a command
    template from the Templates page; its commands are copied into the rollout when it's
    created, so editing the template later doesn't change it. They run over SSH under Change
    Guard, the same way a bulk command does, only on a device that actually upgraded (not one
    skipped as already up to date), and only once its new version is verified. What they print
    is kept on the device's line in the rollout. If they fail, the upgrade still counts as done,
-   but halt-on-failure applies: the same commands would likely fail on the next device too</li>
+   but halt-on-failure applies: the same commands would likely fail on the next device too.
+   Creating a rollout with them, and starting one that has them, needs admin access to every
+   device in it.</li>
 </ol>
 <h3 id="routerboot-only">RouterBOOT only<a class="headerlink" href="#routerboot-only" title="Permanent link">&para;</a></h3>
 <p>To upgrade the bootloader without touching RouterOS (#262), choose <strong>Upgrade: RouterBOOT only</strong>
@@ -2111,6 +2115,13 @@ looks at that disk.</p>
 <p>The <strong>Devices</strong> table lists the devices a mirror serves. Select some and choose <strong>Use this
 mirror</strong>: the manager adds the package server to each device's local update sources. <strong>Stop
 using it</strong> removes it again. Devices older than 7.17 can't be selected.</p>
+<p>A device whose mirror holds a newer version than it runs counts as having an update
+everywhere in the manager: the Dashboard, the device list, alerts and reports, not only
+the Firmware page. That matters for devices with no internet, whose own check with
+MikroTik finds nothing. The manager looks within about ten minutes of a sync or of a device
+joining the mirror, without contacting any device, so it works in Dark Site Mode too.
+<strong>Install &amp; Reboot</strong> on a device's page installs from MikroTik's servers. For a device that
+can only get the update from the mirror, it says so; upgrade it with a rollout instead.</p>
 <h3 id="rollouts-from-the-mirror">Rollouts from the mirror<a class="headerlink" href="#rollouts-from-the-mirror" title="Permanent link">&para;</a></h3>
 <p>When any selected device uses a mirror, the rollout bar offers <strong>Packages from: Local mirror</strong>
 (the default) or <strong>MikroTik</strong>. With the mirror chosen, each of those devices:</p>
@@ -2131,7 +2142,7 @@ using it</strong> removes it again. Devices older than 7.17 can't be selected.</
 </ol>
 <p>From there the pipeline is the same: reboot, prove it, verify the version, RouterBOOT.
 Devices in the same rollout that don't use a mirror download from MikroTik as before.</p>
-<p>The <strong>Fleet versions</strong> table shows a mirror device's newest available version under
+<p>The <strong>Fleet Versions</strong> table shows a mirror device's newest available version under
 <strong>Latest</strong>, and offers it for upgrade when it's newer than what the device runs, even if the
 device hasn't asked MikroTik.</p>
 <h2 id="waves">Waves<a class="headerlink" href="#waves" title="Permanent link">&para;</a></h2>
@@ -2149,7 +2160,7 @@ chip for each tag in use. Clicking one adds that tag's updatable devices as the 
 typical rollout is one canary device in wave 1, then <code>lab</code>, then <code>branch</code>, then <code>core</code>.</p>
 <h2 id="update-channels">Update channels<a class="headerlink" href="#update-channels" title="Permanent link">&para;</a></h2>
 <p>RouterOS checks for updates on a channel: <code>stable</code>, <code>long-term</code>, <code>testing</code> or <code>development</code>.
-The <strong>Update channel</strong> card sets it.</p>
+The <strong>Update Channel</strong> card sets it.</p>
 <ul>
 <li><strong>Fleet default</strong> applies to every device. <em>Leave each device on its own channel</em> means the manager never changes a
   device's channel.</li>
@@ -2223,7 +2234,10 @@ one. One rollout runs at a time.</p>
 <p>A scheduled rollout only starts inside its window: from its scheduled time until <strong>Don't
 start after</strong>, or an hour later if that's left blank. If the manager can't start it in time
 (it was down, or an earlier rollout ran long) the rollout is marked <strong>missed</strong> and nothing is
-upgraded; schedule it again when it suits. Before 0.24.39 a late rollout started whenever the
+upgraded; schedule it again when it suits. When a scheduled rollout comes due it's checked against the
+account that scheduled it, as that account is now: if it has since lost access to one of the
+devices (or to post-upgrade commands), or was removed, the rollout is cancelled with the reason
+on each device's line, and nothing is upgraded. Before 0.24.39 a late rollout started whenever the
 manager got to it, which could mean rebooting devices in the middle of the day.</p>
 <p>Devices already belonging to an unfinished rollout are refused by name when you try
 to create another for them, before anything is written.</p>

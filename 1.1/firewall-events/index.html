@@ -774,6 +774,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#application-and-row-colours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application and row colours
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-the-events-come-from" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1658,6 +1669,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#application-and-row-colours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application and row colours
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-the-events-come-from" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1762,6 +1784,11 @@ structured events.</p>
 <li>input and output interface, or from and to zone on a zone-managed device</li>
 </ul>
 <p>IPv4 and IPv6 packet logs are supported.</p>
+<p>A rule in a chain of your own (a jump target) is logged under that chain's name rather than
+input, forward or output. Before 1.1.0-beta.71 (and 1.0.25) those lines were left off this page; now they
+show with their own chain's name, and the zone columns work out whether the packet was to the
+router, from it, or passing through from its interfaces. A zone rule's <strong>Log</strong> writes lines like
+this (see <a href="../devices/#zones">Zones</a>).</p>
 <h2 id="grouped-and-raw">Grouped and raw<a class="headerlink" href="#grouped-and-raw" title="Permanent link">&para;</a></h2>
 <p>RouterOS logs every packet a logging rule matches, so one blocked client retrying, or a port
 scan, fills the page. The page opens <strong>Grouped</strong>, the way a Palo Alto or Check Point log reads:
@@ -1797,6 +1824,12 @@ colour comes from the name:</p>
   with the hourly config check. A membership change made on the device shows here within the
   hour.</li>
 </ul>
+<p>When a device in the selected site or group runs zones, two filters appear next to the rule
+filters: <strong>From any zone</strong> and <strong>To any zone</strong>. Pick a zone in one to see only traffic from it,
+or in the other for traffic to it, or both for one direction, such as from WAN to LAN. <strong>Router</strong>
+is traffic from, or to, the router itself. The filters cover every zone-managed device in scope,
+so picking LAN brings in LAN on each of them; pick a device too for just one. Lines from devices
+without zones don't match a zone filter.</p>
 <h2 id="resolve-names">Resolve names<a class="headerlink" href="#resolve-names" title="Permanent link">&para;</a></h2>
 <p><strong>Resolve names</strong> shows names in place of addresses. Hover a name to see its address. A name
 comes from one of two places:</p>
@@ -1808,6 +1841,30 @@ comes from one of two places:</p>
 1.5 seconds for them, and slower answers show on the next refresh. The setting is off by
 default, because reverse DNS sends the addresses on the page to the manager's DNS server.
 Search still matches addresses, not names.</p>
+<h2 id="application-and-row-colours">Application and row colours<a class="headerlink" href="#application-and-row-colours" title="Permanent link">&para;</a></h2>
+<p>The <strong>Application</strong> column names the service behind a line's port (#415): 443 is HTTPS, 587 is
+SUBMISSION, 8291 is WINBOX. It goes by the destination port, or by the source port for a reply
+(a DNS answer from port 53 back to a client shows as DNS). The grouped view has only the
+destination port, so it names that. Names come from a built-in list based on <code>/etc/services</code>,
+plus the MikroTik ports it doesn't know (WinBox, the API, MNDP, bandwidth test). Search still
+matches ports, not names.</p>
+<p>Names you add under <strong>Settings → Firewall Logs</strong> also name applications in
+<a href="../traffic/#what-it-shows">Traffic</a>, for ports it would otherwise count as Other TCP or Other UDP.</p>
+<p>Two kinds of background traffic get a row colour, so they stand apart:</p>
+<ul>
+<li><strong>DHCP</strong>: UDP 67/68, and DHCPv6 on 546/547. A DHCP discover to 255.255.255.255 counts as
+  DHCP.</li>
+<li><strong>Multicast and broadcast</strong>: 224.0.0.0/4, ff00::/8 and 255.255.255.255. A subnet's own
+  broadcast address (192.168.88.255, say) isn't recognised, because the log line doesn't carry
+  the mask.</li>
+</ul>
+<p>Set both under <strong>Settings</strong>, <strong>Firewall Logs</strong>, or with <strong>Port names &amp; colours</strong> on the page.
+Each colour can be one of nine, or <strong>None</strong>. <strong>Port Names</strong> adds a port the list doesn't know, or
+names one it does your way, for TCP, UDP or both. A port can also be a range, such as
+<code>5000-5100</code>, which names every port in it (from <a href="https://github.com/ronchan44">@ronchan44</a>'s #415). A single port listed as
+well keeps its own name, a narrower range wins over a wider one, and two ranges can't overlap.
+Show the built-in list to see what it already names; a port you've renamed is struck out there. Everyone sees the same names and colours;
+only admins change them.</p>
 <h2 id="where-the-events-come-from">Where the events come from<a class="headerlink" href="#where-the-events-come-from" title="Permanent link">&para;</a></h2>
 <p>Firewall logs are collected from the normal RouterOS log stream. A firewall
 rule therefore produces entries on this page only when logging is enabled for
@@ -1816,7 +1873,19 @@ that rule.</p>
 period selector changes that to the last hour, 7 days or 30 days (only lines
 still within the firewall log retention are there to find), and a link can
 open it with <code>?range=1h|24h|7d|30d</code>. Results can be filtered by device, action,
-protocol, or text such as an address, port, interface, or log prefix.</p>
+protocol, <a href="#zones">zone</a>, or text such as an address, port, interface, or log prefix.</p>
+<p><strong>All rules</strong> narrows the page to one rule's lines. It lists the log prefixes that logged in
+the period, each with its device and how many lines it wrote, busiest first; with a device
+picked, a tagged rule is named by its comment. The match is on the whole prefix, so
+<code>PERMIT-ZT</code> doesn't also bring in <code>PERMIT-ZT-ADMIN</code> the way the search box does. Picking a rule
+picks its device as well, and a link can open it with <code>?device=ID&amp;rule=&lt;prefix&gt;</code>. Lines logged
+without a prefix aren't listed: nothing tells their rules apart.</p>
+<p><strong>Hide rules</strong> does the opposite: it leaves the checked rules out and shows everything else,
+which is how to read the page without the internet scans a drop rule logs all day. Each hidden
+rule is one prefix on one device, matched whole like <strong>All rules</strong>, in both views; lines logged
+without a prefix are never hidden. Up to 20 rules can be hidden. The choice is kept in the
+browser, and a hidden rule that didn't log in the period stays in the list so it can be shown
+again. The API takes it as <code>?hide=&lt;deviceId&gt;|&lt;prefix&gt;</code>, repeated.</p>
 <h2 id="enabling-firewall-monitoring">Enabling firewall monitoring<a class="headerlink" href="#enabling-firewall-monitoring" title="Permanent link">&para;</a></h2>
 <p>Users with write access can select <strong>Configure monitoring</strong> on the Firewall
 Logs page.</p>
@@ -1877,8 +1946,8 @@ are hidden from <strong>Device Logs</strong> by default.</p>
 <p>Enable the <strong>Firewall packets</strong> toggle on Device Logs to include them in that
 view when needed.</p>
 <h2 id="retention-and-clearing">Retention and clearing<a class="headerlink" href="#retention-and-clearing" title="Permanent link">&para;</a></h2>
-<p>Firewall packet logs have a separate retention setting under <strong>Settings → Data
-Retention</strong>. The default firewall log retention is <strong>7 days</strong>.</p>
+<p>Firewall packet logs have a separate retention setting under <strong>Settings → General →
+Data Retention</strong>. The default firewall log retention is <strong>7 days</strong>.</p>
 <p>Other device events continue to use the normal <code>retention_events_days</code> setting.</p>
 <p>Users with write access can use <strong>Clear</strong> on the Firewall Logs page to delete
 stored firewall packet events. When a device is selected, only that device's

@@ -659,6 +659,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Spanning tree">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-spanning-tree-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Spanning Tree card
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1710,6 +1727,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Spanning tree">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-spanning-tree-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Spanning Tree card
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1979,7 +2013,8 @@ upstream undecided. A device at one site was drawn under a router at another (#3
 <p>Data from before the designated bridge was read falls back to the older rule: the neighbour on
 the root port that is in the same STP domain and closer to the root, used only when exactly one
 qualifies. Where spanning tree proves a cable that discovery left out (a switch seen only by CDP
-or MNDP on a busy port), it's drawn as an <strong>stp</strong> link.</p>
+or MNDP on a busy port), it's drawn as an <strong>stp</strong> link. RouterOS 6 devices get one too: they name the far
+end's bridge <code>designated-bridge</code> where RouterOS 7 says <code>designated-bridge-id</code> (D507).</p>
 <p>Where STP says the root belongs to equipment outside the fleet, the top device of that part of
 the map says so, with the root's bridge id, and with a name ("probably 2GT-NW-CORE") when a
 neighbour discovery saw has a MAC address that fits it.</p>
@@ -1998,6 +2033,24 @@ is exactly what you want to know about before unplugging something.</p>
   than by anyone's choice; reported on the root, or on its members when the root isn't managed;</li>
 <li>an access point as root of a tree of several switches.</li>
 </ul>
+<h3 id="the-spanning-tree-card">The Spanning Tree card<a class="headerlink" href="#the-spanning-tree-card" title="Permanent link">&para;</a></h3>
+<p>Under the map, <strong>Spanning Tree</strong> lists every tree among the bridges in view: its root, then each
+bridge with its mode, priority, root port and cost to the root. Bridges with spanning tree off
+are listed apart, since they take part in none. Each bridge's priority can be changed in place
+(the pencil), through <a href="../change-guard/">Change Guard</a>; the list shows the new priority at once,
+and the rest of the tree as each device is next polled.</p>
+<p>The lowest priority wins root, and a tie goes to the lowest MAC address. Choose it on purpose:
+the core switch lowest (0x1000), distribution next (0x2000 to 0x4000), access switches at the
+default 0x8000 and access points highest (0xF000), so an access point never ends up root.</p>
+<p>The card says when:</p>
+<ul>
+<li>the bridges form more than one tree. In one network that means a link between them is
+  dropping BPDUs: spanning tree off on a port or bridge, BPDU filtering, or an unmanaged switch
+  that doesn't pass them. Neither tree then protects the other from a loop;</li>
+<li>a root kept the default priority, so it won on lowest MAC address, and whether it's an access
+  point;</li>
+<li>a root isn't managed here, named as discovery saw it where it can be.</li>
+</ul>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <p>The map is drawn in tiers, from the gateway down (#367). Each device hangs under its <strong>way up</strong>,
 the same uplink a client's connection path follows (see <a href="../clients/#where-the-data-comes-from">Clients</a>): the gateway
@@ -2010,6 +2063,19 @@ A neighbour reached only over a tunnel, such as a WireGuard peer at another site
 its router rather than under it. Links hidden or drawn by hand count as you left them: a device
 whose way up was hidden goes under the link you can see. Before 1.1 the spanning-tree root was
 on top, which often put a switch above the router.</p>
+<p>Where your network meets the outside is often something the manager doesn't manage: a firewall
+or router from another vendor, behind unmanaged switches. Add it as <a href="#your-own-nodes">your own node</a>
+(<strong>Internet / WAN</strong>, <strong>ISP modem / ONT</strong>, <strong>Firewall</strong> or <strong>Router (other vendor)</strong>) and connect
+it, and it becomes the top of its part of the map, with everything hanging below it along the
+links, through the unmanaged switches too. A neighbour discovery found that you've marked as one
+of those types counts the same. Without one, the manager can only see as far up as the first
+unmanaged switch, so the top is its best guess. A device's way up only counts when there's a link
+on the map between the two: CDP and MNDP can be heard through an unmanaged switch, which made
+devices look as if they went up to a switch they aren't cabled to.</p>
+<p><strong>Display → Layout</strong> lays the map out <strong>Top down</strong> (the default) or <strong>Left to right</strong>, the same
+tree turned on its side. It applies to cards you haven't moved; <strong>Arrange</strong> lays out the rest.
+The choice is remembered in your browser. Every detailed card is the same width, so a device
+sits centred over the ones below it.</p>
 <p>Siblings stay in one row as long as they fit
 within a sensible width. A wider family wraps onto a few <strong>even rows</strong>, like text, rather than
 running thousands of pixels across, and each switch keeps its own devices under it. A group of
@@ -2031,8 +2097,10 @@ a node), and it's shared: everyone sees the same drawing. Viewers can move cards
 but their changes aren't saved.</p>
 <p>Once arranged, the map holds still. A new link, a new node or a refresh doesn't move anything,
 and the view isn't refitted. A new device, or a client list you open, appears next to what it
-connects to. <strong>Reset layout</strong> forgets the arrangement of everything in view and lays it out
-automatically again.</p>
+connects to. <strong>Arrange</strong> lays the cards in view out automatically again, each under its uplink,
+and keeps the sides you chose for links to attach at. <strong>Reset layout</strong> forgets both: where
+cards were moved to and which sides links attach at. Either one changes the shared drawing, for
+everyone.</p>
 <p>Any link, discovered or drawn, can be given a colour from its menu, to pick out trunks, say
 (#260); <strong>Default</strong> goes back to the colour its kind gives it. A link that goes down or is
 blocked by spanning tree turns red whatever its colour, and gets its colour back once it's healthy
@@ -2100,8 +2168,9 @@ says</strong> undoes that. Discovery keeps finding it as before; only how it's s
 map: the ISP modem or ONT, the internet, a router or firewall from another vendor, an unmanaged
 switch, a server, a NAS, a printer, a camera or NVR, a phone system, a computer. Give it a name,
 a type and optionally an address and notes; click it later to edit or delete it.</p>
-<p>Connect it with <strong>Connect Mode</strong>. A modem or internet node connected to the top device of the
-map is drawn above it. Nodes belong to the site they were added in.</p>
+<p>Connect it with <strong>Connect Mode</strong>. An internet, modem, firewall or other-vendor router node is
+the top of its part of the map, with everything else below it (see <a href="#layout">Layout</a>). Nodes
+belong to the site they were added in.</p>
 <h2 id="links-drawn-by-hand">Links drawn by hand<a class="headerlink" href="#links-drawn-by-hand" title="Permanent link">&para;</a></h2>
 <p>Discovery can't see everything: an unmanaged switch in the middle of a run, or a cable to
 equipment from another vendor. Turn on <strong>Connect Mode</strong> and drag from any blue handle to another
